@@ -46,6 +46,8 @@ cmake -S . -B "$OUT_DIR/build/$BUILD_TYPE" -G Ninja \
   -DCMAKE_BUILD_TYPE="$BUILD_TYPE" \
   -DCMAKE_C_COMPILER="$CC_BIN" \
   -DCMAKE_CXX_COMPILER="$CXX_BIN" \
+  -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+  -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
   "${CMAKE_EXTRA[@]}"
 
 cmake --build "$OUT_DIR/build/$BUILD_TYPE" -j"$(nproc)"

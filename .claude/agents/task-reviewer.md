@@ -37,9 +37,15 @@ what the task was.
      used for a monetary amount.
    - The core must stay domain-agnostic — flag any business entity or business logic added to
      core code instead of a plugin.
-   - The plugin/core boundary is C-ABI only (`extern "C"`, POD, function pointers) — flag any
-     template or `std::coroutine_handle`-shaped type crossing that boundary.
-   - Plugins must not be handed raw `boost::asio` types directly.
+   - The plugin/core boundary rules are defined in `CLAUDE.md` ("Архитектурная дисциплина")
+     and `docs/core-implementation-plan.md` (section 5) — re-read those fresh each time
+     instead of assuming a fixed rule here, this design has changed before and will again.
+     As of this writing: only two `extern "C"` functions (fingerprint check + registration
+     entrypoint) may cross the raw `dlsym` boundary; everything else goes through the shared
+     `billing_sdk.hpp`, which *is* allowed to expose `boost::asio::awaitable` and other rich
+     C++ types to plugin authors, specifically because the fingerprint-gate guarantees an
+     identical toolchain. Flag a violation only if it contradicts what those two docs say at
+     review time, not this paragraph.
    - New functionality without tests.
 6. Do a normal correctness review on top of all that: logic errors, race conditions, resource
    leaks, unhandled error paths, off-by-one, API misuse — the same rigor you'd apply as a senior

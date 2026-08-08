@@ -36,3 +36,8 @@ USER dev
 WORKDIR /workspace
 
 RUN conan profile detect --force >/dev/null 2>&1 || true
+
+# Гарантирует, что именованный Docker-том ccache-data унаследует владельца dev:dev при
+# первом монтировании (Docker копирует содержимое из образа в пустой том), а не root —
+# иначе ccache падает с Permission denied внутри непривилегированного контейнера.
+RUN mkdir -p /home/dev/.ccache
