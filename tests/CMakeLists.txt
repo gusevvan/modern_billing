@@ -12,7 +12,11 @@ target_link_libraries(valid_test_plugin PRIVATE billing_sdk)
 add_library(bad_fingerprint_plugin MODULE fixtures/bad_fingerprint_plugin/bad_fingerprint_plugin.cpp)
 target_link_libraries(bad_fingerprint_plugin PRIVATE billing_sdk)
 
-add_executable(core_test core/plugin_registry_test.cpp core/plugin_loader_test.cpp)
+add_executable(core_test
+    core/plugin_registry_test.cpp
+    core/plugin_loader_test.cpp
+    core/http_server_test.cpp
+)
 target_link_libraries(core_test PRIVATE billing_core project_options GTest::gtest GTest::gtest_main)
 target_compile_definitions(core_test PRIVATE
     BILLING_TEST_VALID_PLUGIN_PATH="$<TARGET_FILE:valid_test_plugin>"
