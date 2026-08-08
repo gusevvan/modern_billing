@@ -23,7 +23,7 @@ BuildResponse(const beast_http::request<beast_http::string_body>& request) {
     response.version(request.version());
     response.keep_alive(false);
     response.set(beast_http::field::content_type, "text/plain");
-    if (request.target() == "/healthz") {
+    if (request.method() == beast_http::verb::get && request.target() == "/healthz") {
         response.result(beast_http::status::ok);
         response.body() = "ok";
     } else {
@@ -71,7 +71,11 @@ void HttpServer::Stop() {
     // async_accept with operation_aborted, which lets AcceptLoop() return instead of looping
     // again; once that and any short-lived in-flight HandleConnection() coroutines finish, each
     // worker's io_context_.run() returns on its own — no forced io_context_.stop(), no
-    // abandoned coroutine frames left for ASan to flag.
+    // abandoned coroutine frames left for ASan to flag. No strand around the acceptor: close()
+    // cancelling a pending async_accept from a handler running on the same io_context is the
+    // standard Asio shutdown idiom (Asio's reactor serializes cancellation against the pending
+    // op internally) — there is only ever one outstanding async_accept, never concurrent
+    // mutating calls on the acceptor from independent threads.
     boost::asio::post(io_context_, [this] {
         // Pre-BOOST_ASIO_NO_DEPRECATED close(ec) also returns a copy of ec for a transitional
         // call style we don't use — the out-param is what we want, the return is redundant
