@@ -25,3 +25,12 @@
   domain-agnostic агрегатор плагинов, dlopen-граница, Boost.Asio) и открытые follow-up
   вопросы (ABI протокола, эргономичная async-обёртка для плагинов).
 - ADR-0001 (изоляция dev-окружения), ADR-0002 (независимый ревью-субагент).
+- Раздел CLAUDE.md "Гигиена сборки" — правила, чтобы многие итерации build/test не копили
+  мусор (контейнеры всегда `--rm`, ccache включён, политика очистки Docker build cache).
+
+### Fixed
+- ccache фактически не работал (том `ccache-data` создавался с владельцем `root`, запись
+  падала с Permission denied, а `scripts/build.sh` даже не подключал ccache как compiler
+  launcher) — теперь `docker/Dockerfile` гарантирует владельца `dev` при инициализации тома,
+  `scripts/build.sh` использует `CMAKE_C/CXX_COMPILER_LAUNCHER=ccache`. Проверено: холодная
+  сборка → кэш-мисс, повторная → кэш-хит.
