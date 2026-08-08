@@ -1,8 +1,8 @@
-#include "billing/core/plugin_registry.hpp"
-
 #include <memory>
 
 #include <gtest/gtest.h>
+
+#include "billing/core/plugin_registry.hpp"
 
 namespace {
 
@@ -22,7 +22,7 @@ std::vector<billing::EndpointRegistration> MakeRegistrations() {
     return registrations;
 }
 
-}  // namespace
+} // namespace
 
 TEST(PluginRegistry, AddStoresEndpointsWithPluginName) {
     billing::core::PluginRegistry registry;

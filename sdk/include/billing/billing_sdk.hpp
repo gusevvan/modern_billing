@@ -40,6 +40,11 @@ struct EndpointDescriptor {
 
 class EndpointHandler {
 public:
+    EndpointHandler() = default;
+    EndpointHandler(const EndpointHandler&) = delete;
+    EndpointHandler& operator=(const EndpointHandler&) = delete;
+    EndpointHandler(EndpointHandler&&) = delete;
+    EndpointHandler& operator=(EndpointHandler&&) = delete;
     virtual ~EndpointHandler() = default;
     virtual boost::asio::awaitable<Response> Handle(Request req) = 0;
 };
@@ -65,4 +70,4 @@ private:
     std::vector<EndpointRegistration> registrations_;
 };
 
-}  // namespace billing
+} // namespace billing

@@ -4,7 +4,8 @@
 
 namespace billing::core {
 
-void PluginRegistry::Add(std::string plugin_name, std::vector<EndpointRegistration> registrations) {
+void PluginRegistry::Add(const std::string& plugin_name,
+                         std::vector<EndpointRegistration> registrations) {
     endpoints_.reserve(endpoints_.size() + registrations.size());
     for (auto& registration : registrations) {
         endpoints_.push_back(RegisteredEndpoint{
@@ -15,4 +16,4 @@ void PluginRegistry::Add(std::string plugin_name, std::vector<EndpointRegistrati
     }
 }
 
-}  // namespace billing::core
+} // namespace billing::core

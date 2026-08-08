@@ -1,6 +1,6 @@
-#include "billing/core/plugin_loader.hpp"
-
 #include <gtest/gtest.h>
+
+#include "billing/core/plugin_loader.hpp"
 
 // Injected by CMake as the absolute path to the built fixture .so's — see
 // target_compile_definitions(core_test ...) in tests/CMakeLists.txt.
@@ -12,8 +12,8 @@
 #endif
 
 using billing::core::PluginAbiMismatchError;
-using billing::core::PluginLoadError;
 using billing::core::PluginLoader;
+using billing::core::PluginLoadError;
 using billing::core::PluginRegistry;
 
 TEST(PluginLoader, LoadsCompatiblePluginAndRegistersItsEndpoints) {

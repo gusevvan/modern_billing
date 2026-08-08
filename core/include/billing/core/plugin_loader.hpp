@@ -23,7 +23,7 @@ public:
 class PluginAbiMismatchError : public PluginLoadError {
 public:
     PluginAbiMismatchError(const std::filesystem::path& plugin_path, std::uint64_t expected,
-                            std::uint64_t actual);
+                           std::uint64_t actual);
 };
 
 // Loads plugin .so files via dlopen, verifies their ABI fingerprint, invokes their registration
@@ -44,4 +44,4 @@ private:
     std::vector<void*> loaded_handles_;
 };
 
-}  // namespace billing::core
+} // namespace billing::core

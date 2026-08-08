@@ -18,12 +18,12 @@ struct RegisteredEndpoint {
 
 class PluginRegistry {
 public:
-    void Add(std::string plugin_name, std::vector<EndpointRegistration> registrations);
+    void Add(const std::string& plugin_name, std::vector<EndpointRegistration> registrations);
 
-    const std::vector<RegisteredEndpoint>& Endpoints() const { return endpoints_; }
+    [[nodiscard]] const std::vector<RegisteredEndpoint>& Endpoints() const { return endpoints_; }
 
 private:
     std::vector<RegisteredEndpoint> endpoints_;
 };
 
-}  // namespace billing::core
+} // namespace billing::core

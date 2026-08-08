@@ -17,7 +17,8 @@ namespace {
 // POSIX explicitly guarantees the conversion works. memcpy-ing the bytes across is the
 // POSIX-documented workaround (see the dlsym(3) man page's own example) and stays warning-free.
 template <typename FunctionPointer>
-FunctionPointer LoadSymbol(void* handle, const char* name, const std::filesystem::path& plugin_path) {
+FunctionPointer LoadSymbol(void* handle, const char* name,
+                           const std::filesystem::path& plugin_path) {
     void* symbol = dlsym(handle, name);
     if (symbol == nullptr) {
         dlclose(handle);
@@ -32,10 +33,10 @@ FunctionPointer LoadSymbol(void* handle, const char* name, const std::filesystem
     return function;
 }
 
-}  // namespace
+} // namespace
 
 PluginAbiMismatchError::PluginAbiMismatchError(const std::filesystem::path& plugin_path,
-                                                std::uint64_t expected, std::uint64_t actual)
+                                               std::uint64_t expected, std::uint64_t actual)
     : PluginLoadError([&] {
           std::ostringstream message;
           message << "plugin '" << plugin_path.string() << "' has ABI fingerprint 0x" << std::hex
@@ -73,4 +74,4 @@ void PluginLoader::Load(const std::filesystem::path& plugin_path) {
     loaded_handles_.push_back(handle);
 }
 
-}  // namespace billing::core
+} // namespace billing::core

@@ -16,7 +16,7 @@ public:
     }
 };
 
-}  // namespace
+} // namespace
 
 extern "C" std::uint64_t billing_abi_fingerprint() {
     return billing::kAbiFingerprint;
