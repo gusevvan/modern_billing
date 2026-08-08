@@ -6,6 +6,23 @@
 ## [Unreleased]
 
 ### Added
+- T0 — Plugin SDK для регистрации + приём на стороне ядра
+  (`docs/core-implementation-plan.md`, раздел 8):
+  - `billing_sdk.hpp` (`sdk/`) — `EndpointHandler`, `PluginRegistrar::RegisterEndpoint`,
+    минимальный `EndpointDescriptor` (path/method/required_scope, без UI-полей), скелет
+    `Request`/`Response`. Собирается заново и в ядро, и в каждый плагин из одного исходника.
+  - ABI fingerprint-механизм: константа `billing::kAbiFingerprint`, генерируемая CMake из
+    компилятора, версии Boost и ABI-значимых флагов сборки (в т.ч. санитайзеров), проверяется
+    `PluginLoader` до вызова `billing_plugin_register`.
+  - `PluginLoader`/`PluginRegistry` (`core/`) — `dlopen` плагина, проверка fingerprint,
+    вызов точки входа регистрации, сохранение дескрипторов в реестре; несовместимый плагин
+    отклоняется понятной ошибкой (`PluginAbiMismatchError`), не крэшем.
+  - Зависимость `boost/1.87.0` (header-only режим — нужен только `boost::asio::awaitable`,
+    компилируемые библиотеки Boost не требуются).
+  - Юнит/интеграционные тесты (`tests/core/`) на реальных dlopen'нутых тестовых плагинах
+    (`tests/fixtures/`), в т.ч. с заведомо несовместимым fingerprint.
+  - ADR-0003 — граница плагин↔ядро (тонкий C + общая SDK + fingerprint-gate), формализует
+    решение из раздела 5 `core-implementation-plan.md`.
 - Изолированное Docker-окружение для сборки: Clang 18, GCC 13, Conan 2, clang-tidy,
   clang-format — ничего не устанавливается на хост.
 - Три сборочные конфигурации: `asan_ubsan` (Clang, ASan+UBSan), `tsan` (Clang,
