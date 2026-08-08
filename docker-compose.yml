@@ -1,0 +1,26 @@
+services:
+  dev:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        USER_UID: "1000"
+        USER_GID: "1000"
+    image: billing-dev:latest
+    working_dir: /workspace
+    # ThreadSanitizer calls personality(ADDR_NO_RANDOMIZE) at startup to disable ASLR;
+    # Docker's default seccomp profile blocks that syscall and crashes TSan-instrumented
+    # binaries. This only loosens the container's own sandbox, not the host.
+    security_opt:
+      - seccomp:unconfined
+    volumes:
+      - .:/workspace
+      - conan-cache:/home/dev/.conan2
+      - ccache-data:/home/dev/.ccache
+    environment:
+      - CCACHE_DIR=/home/dev/.ccache
+    tty: true
+
+volumes:
+  conan-cache:
+  ccache-data:

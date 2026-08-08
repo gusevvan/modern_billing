@@ -1,0 +1,27 @@
+# Changelog
+
+Все заметные изменения проекта фиксируются в этом файле.
+Формат основан на [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/).
+
+## [Unreleased]
+
+### Added
+- Изолированное Docker-окружение для сборки: Clang 18, GCC 13, Conan 2, clang-tidy,
+  clang-format — ничего не устанавливается на хост.
+- Три сборочные конфигурации: `asan_ubsan` (Clang, ASan+UBSan), `tsan` (Clang,
+  ThreadSanitizer), `release` (GCC, без санитайзеров).
+- Скрипты `scripts/build.sh`, `scripts/test.sh`, `scripts/test-all.sh`, `scripts/lint.sh`,
+  `scripts/git-identity.sh`.
+- Смок-тест на GoogleTest, проверяющий сборку и корректность самодельного C++20-корутинного
+  типа (по пути пойман и исправлен реальный use-after-free в тестовом коде).
+- `.clang-format` и `.clang-tidy` с курированным набором проверок.
+- `CLAUDE.md` — правила разработки: изоляция окружения, тестирование, git-флоу (ветка
+  `develop`, задачные ветки, два обязательных одобрения перед мержем), обязательный
+  Changelog, git-идентичность ИИ, архитектурная дисциплина, правила по деньгам.
+- Независимый ревью-субагент `task-reviewer` (`.claude/agents/task-reviewer.md`),
+  обязательный перед тем, как задача считается завершённой.
+- `docs/domain-requirements.md` — бизнес-требования и уроки из предыдущего проекта.
+- `docs/architecture-proposal-v0.1.md` — согласованная архитектура (ядро как
+  domain-agnostic агрегатор плагинов, dlopen-граница, Boost.Asio) и открытые follow-up
+  вопросы (ABI протокола, эргономичная async-обёртка для плагинов).
+- ADR-0001 (изоляция dev-окружения), ADR-0002 (независимый ревью-субагент).
