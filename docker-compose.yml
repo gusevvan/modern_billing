@@ -19,6 +19,7 @@ services:
       - ccache-data:/home/dev/.ccache
     environment:
       - CCACHE_DIR=/home/dev/.ccache
+      - CCACHE_MAXSIZE=5G
     tty: true
 
 volumes:

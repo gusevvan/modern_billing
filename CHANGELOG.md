@@ -34,3 +34,8 @@
   launcher) — теперь `docker/Dockerfile` гарантирует владельца `dev` при инициализации тома,
   `scripts/build.sh` использует `CMAKE_C/CXX_COMPILER_LAUNCHER=ccache`. Проверено: холодная
   сборка → кэш-мисс, повторная → кэш-хит.
+- По итогам независимого ревью: `CCACHE_MAXSIZE=5G` теперь задан явно в `docker-compose.yml`
+  (раньше 5 GiB были недокументированным дефолтом самого ccache, не настройкой репозитория).
+  CLAUDE.md уточнён: правка Dockerfile не чинит задним числом уже существующий root-owned
+  том — для тех, кто ловил баг раньше коммита `1e1b3ff`, нужен разовый `docker volume rm
+  billing_ccache-data`.
