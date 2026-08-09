@@ -35,7 +35,7 @@ public:
     // clock is injectable so tests can control session expiry without sleeping; production
     // callers should leave it at the default.
     explicit SessionStore(std::chrono::seconds default_ttl = std::chrono::hours(24),
-                           Clock clock = &std::chrono::steady_clock::now);
+                          Clock clock = &std::chrono::steady_clock::now);
 
     // Generates a new opaque token for principal, valid for default_ttl, and stores the session.
     SessionToken CreateSession(Principal principal);

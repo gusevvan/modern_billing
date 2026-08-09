@@ -1,8 +1,8 @@
-#include "billing/core/session_store.hpp"
-
 #include <chrono>
 
 #include <gtest/gtest.h>
+
+#include "billing/core/session_store.hpp"
 
 namespace {
 
@@ -50,10 +50,12 @@ TEST(SessionStore, DistinctSessionsGetDistinctTokens) {
     auto token_b = store.CreateSession(Principal{"user-b", {}});
 
     EXPECT_NE(token_a, token_b);
-    ASSERT_TRUE(store.Resolve(token_a).has_value());
-    EXPECT_EQ(store.Resolve(token_a)->id, "user-a");
-    ASSERT_TRUE(store.Resolve(token_b).has_value());
-    EXPECT_EQ(store.Resolve(token_b)->id, "user-b");
+    auto resolved_a = store.Resolve(token_a);
+    ASSERT_TRUE(resolved_a.has_value());
+    EXPECT_EQ(resolved_a->id, "user-a");
+    auto resolved_b = store.Resolve(token_b);
+    ASSERT_TRUE(resolved_b.has_value());
+    EXPECT_EQ(resolved_b->id, "user-b");
 }
 
 TEST(SessionStore, ResolveReturnsNulloptOnceSessionExpires) {
@@ -76,6 +78,16 @@ TEST(SessionStore, ResolveJustBeforeExpiryStillSucceeds) {
     clock.Advance(std::chrono::seconds(29));
 
     EXPECT_TRUE(store.Resolve(token).has_value());
+}
+
+TEST(SessionStore, ResolveTreatsExactTtlBoundaryAsExpired) {
+    FakeClock clock;
+    SessionStore store(std::chrono::seconds(30), clock.AsClock());
+
+    auto token = store.CreateSession(Principal{"user-1", {}});
+    clock.Advance(std::chrono::seconds(30));
+
+    EXPECT_FALSE(store.Resolve(token).has_value());
 }
 
 TEST(SessionStore, PerSessionTtlOverridesDefault) {

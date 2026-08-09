@@ -1,8 +1,6 @@
 #include "billing/core/session_store.hpp"
 
 #include <algorithm>
-#include <array>
-#include <cstdint>
 #include <iomanip>
 #include <random>
 #include <sstream>
@@ -42,18 +40,17 @@ std::optional<Principal> SessionStore::Resolve(const SessionToken& token) {
 }
 
 SessionToken SessionStore::GenerateToken() {
-    // Not derived from any predictable state (session id, timestamp, counter) — 128 bits from a
-    // CSPRNG-backed random_device, hex-encoded. Good enough for an unguessable bearer token;
-    // revisit only if profiling shows random_device is a bottleneck (it isn't for login-rate
-    // token issuance).
-    static thread_local std::mt19937_64 engine{std::random_device{}()};
-    std::uniform_int_distribution<std::uint64_t> dist;
-    std::array<std::uint64_t, 2> words{dist(engine), dist(engine)};
-
+    // Every 32-bit word comes straight from std::random_device (backed by getrandom()/
+    // /dev/urandom on libstdc++/Linux) rather than seeding a Mersenne Twister once and drawing
+    // many tokens from it: an mt19937 seeded from a single random_device word is not a CSPRNG —
+    // enough observed outputs let an attacker reconstruct its internal state and predict future
+    // tokens, exactly what a session token must resist. Slower per call than a seeded PRNG, but
+    // token issuance is login-rate, not a hot path.
+    std::random_device rd;
     std::ostringstream out;
     out << std::hex << std::setfill('0');
-    for (auto word : words) {
-        out << std::setw(16) << word;
+    for (int i = 0; i < 4; ++i) {
+        out << std::setw(8) << rd();
     }
     return out.str();
 }
