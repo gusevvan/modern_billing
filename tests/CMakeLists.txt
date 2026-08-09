@@ -16,6 +16,7 @@ add_executable(core_test
     core/plugin_registry_test.cpp
     core/plugin_loader_test.cpp
     core/http_server_test.cpp
+    core/session_store_test.cpp
 )
 target_link_libraries(core_test PRIVATE billing_core project_options GTest::gtest GTest::gtest_main)
 target_compile_definitions(core_test PRIVATE
