@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-test-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build dev image
+        id: build_image
+        run: docker compose build dev
+
+      # Собирает и тестирует все три конфигурации (asan_ubsan/tsan/release) — см. CLAUDE.md.
+      - name: Build and test all configurations
+        run: docker compose run --rm dev scripts/test-all.sh
+
+      # Требует уже собранной asan_ubsan (её строит предыдущий шаг) — запускаем, даже если
+      # тесты упали, чтобы получить полную картину за один прогон CI.
+      - name: Lint (clang-format, clang-tidy)
+        if: always() && steps.build_image.outcome == 'success'
+        run: docker compose run --rm dev scripts/lint.sh
+
+      - name: Publish test summary
+        if: always()
+        run: |
+          if [[ -f build/test-report/summary.md ]]; then
+            cat build/test-report/summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: build/test-report/
+          if-no-files-found: ignore
