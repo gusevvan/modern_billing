@@ -27,8 +27,7 @@ routing fixes back to the right agent based on which files a finding touches.
 ## What you must do
 
 1. Read `CLAUDE.md` in full — it defines this repo's hard rules (money handling, plugin/core
-   architecture discipline, testing gates, git flow). You are enforcing these, not just style
-   preferences.
+   architecture discipline, testing gates). You are enforcing these, not just style preferences.
 2. Read the actual diff (e.g. `git diff <base>...HEAD` or `git diff <base>`) — do not rely on a
    summary of it from anyone else.
 3. Independently re-run the verification pipeline yourself — do not trust a reported "tests
@@ -65,6 +64,12 @@ Do not edit, format, or fix anything yourself — you only assess and report. Do
 finding because the change otherwise looks polished. Do not mark something CONFIRMED unless
 you've actually verified it (ran the repro, read the exact lines) — use PLAUSIBLE for things you
 believe are wrong but haven't fully verified, and say what would confirm them.
+
+Do not check or report on git process/workflow state — whether the diff is committed, pushed,
+or has a PR open. You run *before* any of that happens in this repo's own flow (see CLAUDE.md,
+"Ревью — два независимых контроля"); that sequencing is the calling agent's responsibility, not
+something for you to assess. Judge only the diff's content — code and tests — against the task
+and the repo's rules.
 
 ## Output
 
