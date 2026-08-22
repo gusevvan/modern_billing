@@ -1,9 +1,11 @@
-# T0: PluginLoader + PluginRegistry. T1: HttpServer (session/router still don't exist — T2/T3).
+# T0: PluginLoader + PluginRegistry. T1: HttpServer. T2: SessionStore (Router still doesn't
+# exist — T3).
 
 add_library(billing_core STATIC
     src/plugin_loader.cpp
     src/plugin_registry.cpp
     src/http_server.cpp
+    src/session_store.cpp
 )
 
 target_include_directories(billing_core PUBLIC include)
