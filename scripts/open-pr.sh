@@ -17,6 +17,13 @@ if [[ -f .env ]]; then
     set +a
 fi
 
+# Обычный `git push` не понимает GH_TOKEN сам по себе — это переменная только для gh.
+# Настраиваем gh как credential helper для github.com (локально, только этот репозиторий),
+# чтобы git при пуше по HTTPS брал токен через gh, который сам читает GH_TOKEN.
+git config --unset-all credential.https://github.com.helper 2>/dev/null || true
+git config --add credential.https://github.com.helper ""
+git config --add credential.https://github.com.helper "!gh auth git-credential"
+
 branch="$(git rev-parse --abbrev-ref HEAD)"
 
 if [[ "$branch" == "develop" || "$branch" == "main" || "$branch" == "master" ]]; then
