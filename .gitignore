@@ -3,3 +3,4 @@ CMakeUserPresets.json
 compile_commands.json
 *.o
 *.obj
+.env
