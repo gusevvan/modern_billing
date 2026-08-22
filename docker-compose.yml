@@ -4,8 +4,8 @@ services:
       context: .
       dockerfile: docker/Dockerfile
       args:
-        USER_UID: "1000"
-        USER_GID: "1000"
+        USER_UID: "${USER_UID:-1000}"
+        USER_GID: "${USER_GID:-1000}"
     image: billing-dev:latest
     working_dir: /workspace
     # ThreadSanitizer calls personality(ADDR_NO_RANDOMIZE) at startup to disable ASLR;
